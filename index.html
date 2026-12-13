@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio a Dois — R$ 40.200 em 2027</title>
+<meta name="theme-color" content="#fbf8ef">
+<style>
+  :root{
+    --bg:#fbf8ef; --ink:#0f1b3d; --muted:#5b6478; --gold:#e0a800;
+    --blue:#2f6fe0; --blue-bg:#eef3ff; --pink:#e5589a; --pink-bg:#fff0f6;
+    --circle-bg:#fff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#12162a; --ink:#f2f4fb; --muted:#9aa3bd; --blue-bg:#1a2447; --pink-bg:#2c1a33; --circle-bg:#1b2140; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px 16px 40px}
+  .wrap{max-width:1000px;margin:0 auto}
+  header{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}
+  header .pig{width:40px;height:40px;border-radius:50%;background:#f7c52b;display:grid;place-items:center;font-size:22px}
+  header b{color:var(--gold)}
+  h1{font-size:clamp(26px,5.5vw,46px);line-height:1.05;margin:16px 0 8px;letter-spacing:-1.5px}
+  h1 mark{background:#0f1b3d;color:#fff;padding:0 .2em;border-radius:10px}
+  .sub{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--muted);font-size:14px;margin:0 0 18px}
+  .meta{display:flex;gap:10px;align-items:baseline;margin-bottom:18px}
+  .meta label{font-weight:800;white-space:nowrap}
+  .line{flex:1;border:0;border-bottom:2px solid var(--ink);background:transparent;color:var(--ink);font:inherit;padding:4px 2px;outline:none;min-width:0}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media (max-width:720px){.cols{grid-template-columns:1fr}}
+  .card .head{color:#fff;text-align:center;font-weight:800;font-size:22px;padding:10px;border-radius:12px 12px 0 0}
+  .blue .head{background:var(--blue)} .pink .head{background:var(--pink)}
+  .name{display:flex;gap:8px;align-items:baseline;margin:8px 4px}
+  .name label{font-weight:800;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:clamp(3px,1.1vw,8px);padding:clamp(6px,1.5vw,12px);border:3px solid;border-radius:0 0 12px 12px}
+  .blue .grid{border-color:var(--blue);background:var(--blue-bg)}
+  .pink .grid{border-color:var(--pink);background:var(--pink-bg)}
+  .dot{aspect-ratio:1;border-radius:50%;border:2px solid var(--ink);background:var(--circle-bg);color:var(--ink);
+       font:600 clamp(8px,1.9vw,13px)/1 ui-monospace,Menlo,Consolas,monospace;display:grid;place-items:center;cursor:pointer;padding:0;
+       transition:transform .08s, background .15s}
+  .dot:active{transform:scale(.9)}
+  .blue .dot.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .pink .dot.on{background:var(--pink);border-color:var(--pink);color:#fff}
+  .dot.on{text-decoration:line-through}
+  .total{text-align:center;font-weight:800;font-size:20px;margin-top:10px}
+  .total span{font-weight:800}
+  .blue .total span{color:var(--blue)} .pink .total span{color:var(--pink)}
+  .bar{height:10px;border-radius:99px;background:rgba(128,128,128,.25);overflow:hidden;margin:6px 4px 0}
+  .bar i{display:block;height:100%;transition:width .3s}
+  .blue .bar i{background:var(--blue)} .pink .bar i{background:var(--pink)}
+  .together{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:26px}
+  .together .big{font-size:clamp(24px,5vw,36px);font-weight:800}
+  .together .big span{color:var(--gold)}
+  .foot{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--muted);text-align:right}
+  .panel{margin-top:28px;padding:14px;border:1px dashed var(--muted);border-radius:12px;font-size:14px}
+  .panel summary{cursor:pointer;font-weight:700}
+  .panel input{border:1px solid var(--muted);border-radius:8px;padding:6px 8px;background:transparent;color:var(--ink);font:inherit}
+  .panel button{border:0;background:var(--ink);color:var(--bg);padding:7px 12px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;margin:4px 4px 0 0}
+  .status{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:rgba(128,128,128,.2);margin-left:8px;vertical-align:middle}
+  .status.ok{background:#d6f5df;color:#14602b}
+  .status.err{background:#fde0e0;color:#8a1c1c}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="pig">🐷</div><div>DIN-DIN <b>EXPLICA</b></div></header>
+  <h1>DESAFIO A DOIS <mark>R$ 40.200</mark> EM 2027</h1>
+  <p class="sub">Cada um pinta a sua. Guardou R$ 10? Toque no 10 na sua tabela.<br>Sem prazo: no ritmo de vocês, só não para.
+    <span id="status" class="status">local</span></p>
+
+  <div class="meta"><label for="meta">NOSSA META:</label><input id="meta" class="line" placeholder="Ex.: viagem para a Europa ✈️"></div>
+
+  <div class="cols">
+    <section class="card blue" id="cardA">
+      <div class="head">VOCÊ 💙</div>
+      <div class="name"><label for="nameA">NOME:</label><input id="nameA" class="line"></div>
+      <div class="grid" id="gridA"></div>
+      <div class="bar"><i id="barA"></i></div>
+      <div class="total">TOTAL: <span id="totA">R$ 0</span> <small style="font-weight:600;color:var(--muted)">/ R$ 20.100</small></div>
+    </section>
+    <section class="card pink" id="cardB">
+      <div class="head">SEU AMOR 💗</div>
+      <div class="name"><label for="nameB">NOME:</label><input id="nameB" class="line"></div>
+      <div class="grid" id="gridB"></div>
+      <div class="bar"><i id="barB"></i></div>
+      <div class="total">TOTAL: <span id="totB">R$ 0</span> <small style="font-weight:600;color:var(--muted)">/ R$ 20.100</small></div>
+    </section>
+  </div>
+
+  <div class="together">
+    <div class="big">JUNTOS: <span id="totAB">R$ 0</span></div>
+    <div class="foot">cada tabela: 1 + 2 + … + 200 = R$ 20.100 · as duas = R$ 40.200<br>valores sem rendimento · conteúdo educativo</div>
+  </div>
+
+  <details class="panel">
+    <summary>⚙️ Sincronizar entre os celulares</summary>
+    <p>Os dois precisam digitar o <b>mesmo código do casal</b> (invente um difícil de adivinhar, ex.: <code>amor-2027-xk39</code>).
+       Isso só funciona depois de configurar o Firebase (veja o passo a passo no topo do arquivo <code>index.html</code>).</p>
+    <input id="room" placeholder="código do casal">
+    <button id="saveRoom">Conectar</button>
+    <button id="resetAll" style="background:#b3261e;color:#fff">Zerar tudo</button>
+  </details>
+</div>
+
+<script>
+/* =========================================================
+   CONFIGURAÇÃO (opcional, para os dois verem o mesmo progresso)
+   1. Acesse https://console.firebase.google.com e crie um projeto (grátis).
+   2. Menu "Build" > "Realtime Database" > Criar banco de dados (modo bloqueado).
+   3. Aba "Regras" e cole:
+        { "rules": { "rooms": { "$code": { ".read": true, ".write": true } } } }
+      Clique em Publicar.
+   4. Copie a URL do banco (ex.: https://meu-projeto-default-rtdb.firebaseio.com)
+      e cole abaixo, entre as aspas. Sem barra no final.
+   Sem URL: funciona só localmente, no navegador de cada aparelho.
+   ========================================================= */
+const FIREBASE_URL = "https://console.firebase.google.com/project/caixa-7ba52/database/caixa-7ba52-default-rtdb/data/~2F?hl=pt-br";
+
+const N = 200, TARGET = 20100, POLL_MS = 3000;
+const LS = "desafio2027";
+const brl = v => "R$ " + v.toLocaleString("pt-BR");
+const $ = id => document.getElementById(id);
+
+let state = { meta:"", nameA:"", nameB:"", a:{}, b:{} };
+let room = localStorage.getItem(LS+":room") || "";
+let pending = 0;
+
+try { const s = JSON.parse(localStorage.getItem(LS+":state")); if (s) state = {...state, ...s}; } catch(e){}
+
+const useRemote = () => FIREBASE_URL && room;
+const url = path => `${FIREBASE_URL}/rooms/${encodeURIComponent(room)}${path}.json`;
+
+function setStatus(t, cls){ const s=$("status"); s.textContent=t; s.className="status "+(cls||""); }
+
+function save(){ localStorage.setItem(LS+":state", JSON.stringify(state)); }
+
+async function remote(path, method, body){
+  if(!useRemote()) return;
+  pending++;
+  try{
+    const r = await fetch(url(path), {method, body: body===undefined?undefined:JSON.stringify(body)});
+    if(!r.ok) throw new Error(r.status);
+    setStatus("sincronizado","ok");
+  }catch(e){ setStatus("erro de conexão","err"); }
+  finally{ pending--; }
+}
+
+function build(gridId, who){
+  const g = $(gridId);
+  for(let i=1;i<=N;i++){
+    const b = document.createElement("button");
+    b.className="dot"; b.textContent=i; b.dataset.n=i; b.dataset.who=who;
+    b.setAttribute("aria-label","R$ "+i);
+    g.appendChild(b);
+  }
+  g.addEventListener("click", e=>{
+    const b = e.target.closest(".dot"); if(!b) return;
+    const n = b.dataset.n;
+    if(state[who][n]){ delete state[who][n]; remote(`/${who}/${n}`,"DELETE"); }
+    else { state[who][n]=true; remote(`/${who}/${n}`,"PUT",true); }
+    save(); render();
+    if(navigator.vibrate) navigator.vibrate(10);
+  });
+}
+
+function render(){
+  for(const who of ["a","b"]){
+    const W = who.toUpperCase();
+    let sum=0;
+    document.querySelectorAll(`#grid${W} .dot`).forEach(d=>{
+      const on = !!state[who][d.dataset.n];
+      d.classList.toggle("on", on);
+      if(on) sum += +d.dataset.n;
+    });
+    $("tot"+W).textContent = brl(sum);
+    $("bar"+W).style.width = (sum/TARGET*100)+"%";
+    render[who]=sum;
+  }
+  $("totAB").textContent = brl(render.a+render.b);
+  for(const id of ["meta","nameA","nameB"]){
+    if(document.activeElement!==$(id)) $(id).value = state[id] || "";
+  }
+}
+
+async function poll(){
+  if(!useRemote() || pending) return;
+  try{
+    const r = await fetch(url(""));
+    if(!r.ok) throw new Error(r.status);
+    const d = await r.json() || {};
+    if(pending) return;
+    state = { meta:d.meta||"", nameA:d.nameA||"", nameB:d.nameB||"", a:d.a||{}, b:d.b||{} };
+    // Firebase pode devolver arrays para chaves numéricas; normaliza
+    for(const w of ["a","b"]){
+      if(Array.isArray(state[w])){ const o={}; state[w].forEach((v,i)=>{ if(v) o[i]=true; }); state[w]=o; }
+    }
+    save(); render(); setStatus("sincronizado","ok");
+  }catch(e){ setStatus("erro de conexão","err"); }
+}
+
+async function pushAll(){
+  // Ao conectar a uma sala vazia, envia o que já existe localmente
+  try{
+    const r = await fetch(url(""));
+    const d = await r.json();
+    if(!d) await remote("", "PUT", state);
+  }catch(e){}
+}
+
+build("gridA","a"); build("gridB","b");
+
+for(const id of ["meta","nameA","nameB"]){
+  $(id).addEventListener("input", ()=>{
+    state[id] = $(id).value; save();
+    remote("/"+id, "PUT", state[id]);
+  });
+}
+
+$("room").value = room;
+$("saveRoom").onclick = async ()=>{
+  room = $("room").value.trim();
+  localStorage.setItem(LS+":room", room);
+  if(!FIREBASE_URL){ alert("Configure a URL do Firebase no arquivo index.html primeiro."); return; }
+  if(!room){ setStatus("local"); return; }
+  await pushAll(); await poll();
+};
+$("resetAll").onclick = ()=>{
+  if(!confirm("Apagar TODO o progresso das duas tabelas?")) return;
+  state = { meta:state.meta, nameA:state.nameA, nameB:state.nameB, a:{}, b:{} };
+  save(); render(); remote("/a","DELETE"); remote("/b","DELETE");
+};
+
+render();
+if(useRemote()){ setStatus("conectando…"); pushAll().then(poll); }
+setInterval(poll, POLL_MS);
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) poll(); });
+</script>
+</body>
+</html>
